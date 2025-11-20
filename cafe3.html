@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Have Meal in Cafeteria – Healthy Suggestions</title>
+  <style>
+    :root{
+      --bg:#0f172a;
+      --panel:rgba(15,23,42,0.92);
+      --card:#020617;
+      --ring:#1e293b;
+      --muted:#94a3b8;
+      --text:#e5e7eb;
+      --brand:#22c55e;
+      --accent:#38bdf8;
+    }
+
+    *{box-sizing:border-box}
+    html,body{height:100%}
+
+    /* 🔥 这里恢复成你原来的深色背景 + 食物图 */
+    body{
+      margin:0;
+      color:var(--text);
+      font:16px/1.5 system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial;
+      background:
+        linear-gradient(180deg,rgba(15,23,42,0.9),rgba(15,23,42,0.96)),
+        url("https://images.unsplash.com/photo-1540189549336-e6e99c3679fe?auto=format&fit=crop&w=1600&q=80")
+        center/cover fixed no-repeat;
+    }
+
+    .container{max-width:900px;margin:24px auto;padding:16px}
+    .app{
+      background:var(--panel);
+      border:1px solid var(--ring);
+      border-radius:18px;
+      box-shadow:0 24px 50px rgba(15,23,42,0.9);
+      overflow:hidden;
+      backdrop-filter:blur(10px);
+    }
+
+    header{
+      padding:20px;
+      border-bottom:1px solid var(--ring);
+      background:linear-gradient(135deg,#0b1220,#142032);
+    }
+
+    header h1{margin:0;font-size:20px;font-weight:700;color:#e5e7eb;}
+    .sub{font-size:13px;color:#94a3b8;margin-top:4px;}
+
+    .top-actions{
+      margin-top:10px;
+      display:flex;
+      gap:8px;
+      flex-wrap:wrap;
+    }
+
+    .btn-link{
+      display:inline-flex;
+      align-items:center;
+      gap:4px;
+      font-size:13px;
+      padding:6px 12px;
+      border-radius:999px;
+      border:1px solid var(--accent);
+      color:#e0f2fe;
+      background:#0f172a;
+      text-decoration:none;
+    }
+    .btn-link:hover{background:#1e293b}
+
+    main{padding:20px;display:flex;flex-direction:column;gap:20px}
+
+    .card{
+      background:var(--card);
+      border:1px solid var(--ring);
+      border-radius:16px;
+      padding:16px;
+      box-shadow:0 14px 32px rgba(0,0,0,0.35);
+    }
+    .card h2{margin:0 0 10px 0;font-size:17px;color:#e2e8f0}
+
+    .pill-row{
+      display:flex;
+      flex-wrap:wrap;
+      gap:6px;
+      margin-top:4px;
+    }
+
+    .pill{
+      border-radius:999px;
+      border:1px solid var(--ring);
+      padding:4px 8px;
+      font-size:12px;
+      color:#e2e8f0;
+      background:#0f172a;
+    }
+    .pill.bad{border-color:#ef4444;color:#fecaca}
+    .pill.good{border-color:#22c55e;color:#bbf7d0}
+
+    .diet-list{margin-top:8px;font-size:13px;color:#94a3b8}
+    .diet-item{margin-bottom:4px}
+
+    .recipes{
+      display:grid;
+      grid-template-columns:1fr;
+      gap:16px;
+      margin-top:10px;
+    }
+    @media (min-width:720px){
+      .recipes{grid-template-columns:1fr 1fr}
+    }
+
+    .recipe-card{
+      background:#0b1220;
+      border-radius:16px;
+      border:1px solid var(--ring);
+      overflow:hidden;
+      display:flex;
+      flex-direction:column;
+      box-shadow:0 12px 28px rgba(0,0,0,0.45);
+    }
+
+    .recipe-img-wrap{
+      position:relative;
+      width:100%;
+      padding-top:60%;
+      overflow:hidden;
+    }
+    .recipe-img-wrap img{
+      position:absolute;
+      inset:0;
+      width:100%;
+      height:100%;
+      object-fit:cover;
+      transition:transform 0.3s ease;
+    }
+    .recipe-card:hover .recipe-img-wrap img{
+      transform:scale(1.07);
+    }
+
+    .recipe-body{
+      padding:12px;
+      display:flex;
+      flex-direction:column;
+      gap:6px;
+    }
+
+    .recipe-title{font-size:15px;font-weight:600;color:#e2e8f0}
+    .reason{font-size:12px;color:#94a3b8}
+    .macros{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
+    .macros .pill{font-size:11px;padding:3px 7px}
+
+    .footer-note{font-size:12px;color:#64748b;margin-top:4px}
+  </style>
+</head>
+
+<body>
+  <div class="container">
+    <div class="app">
+      <header>
+        <h1>Have Meal in Cafeteria</h1>
+        <div class="sub">
+          Based on your recent <strong>Health Calendar</strong> diet logs, here are healthier cafeteria-style choices.
+        </div>
+
+        <div class="top-actions">
+          <a class="btn-link" href="https://lsy18622093356-cpu.github.io/healthcalendar/" target="_blank">
+            ← Back to Health Calendar
+          </a>
+        </div>
+      </header>
+
+      <main>
+        <section class="card">
+          <h2>Your recent eating pattern (last 6 days)</h2>
+          <div id="summaryText" class="sub">Loading diet records…</div>
+          <div class="pill-row" id="statPills"></div>
+          <div class="diet-list" id="dietHistory"></div>
+        </section>
+
+        <section class="card">
+          <h2>Cafeteria meal suggestions for today</h2>
+          <div id="suggestionIntro" class="sub">
+            We’ll suggest balanced, lower-calorie options today.
+          </div>
+          <div class="recipes" id="recipeList"></div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+<script>
+const STORE_KEY = 'healthCalendarData.v1';
+
+function loadCalendarData(){
+  try{ return JSON.parse(localStorage.getItem(STORE_KEY)) || {}; }
+  catch{ return {}; }
+}
+
+function getRecentDietEntries(data, limit){
+  const keys = Object.keys(data)
+    .filter(k => data[k].diet && data[k].diet.trim())
+    .sort((a,b) => new Date(b) - new Date(a));
+
+  return keys.slice(0, limit).map(k => ({
+    date:k,
+    text:data[k].diet.trim()
+  }));
+}
+
+function analyzeDiet(entries){
+  const stats={veg:0,fruit:0,fried:0,sugary:0,whole:0,lean:0,red:0};
+  const has=(t,arr)=>arr.some(w=>t.includes(w));
+
+  entries.forEach(e=>{
+    const t=e.text.toLowerCase();
+    if(has(t,['salad','broccoli','spinach','vegetable','veggie'])) stats.veg++;
+    if(has(t,['apple','banana','berry','fruit'])) stats.fruit++;
+    if(has(t,['fried','fries'])) stats.fried++;
+    if(has(t,['cake','dessert','ice cream','sweet'])) stats.sugary++;
+    if(has(t,['brown rice','quinoa','whole'])) stats.whole++;
+    if(has(t,['chicken','turkey','fish','salmon'])) stats.lean++;
+    if(has(t,['beef','pork','steak','burger'])) stats.red++;
+  });
+  return stats;
+}
+
+/* ========== FIXED CAFETERIA IMAGES ========== */
+const cafeteriaMeals = [
+  {
+    name:'Veggie bowl: quinoa + roasted vegetables + chickpeas',
+    kcal:590, carb:72, fat:16, protein:26,
+    meta:{veg:true, whole:true, lean:false, fried:false, lowSugar:true},
+    desc:'Choose quinoa or brown rice, lots of vegetables, and chickpeas.',
+    img:'https://images.unsplash.com/photo-1512621776951-a57141f2eefd?auto=format&fit=crop&w=900&q=80'
+  },
+  {
+    name:'Turkey sandwich (whole-grain) + side salad, no fries',
+    kcal:560, carb:60, fat:14, protein:32,
+    meta:{veg:true, whole:true, lean:true, fried:false, lowSugar:true},
+    desc:'Choose whole-grain bread, lean turkey, and a side salad.',
+    img:'https://images.unsplash.com/photo-1525351484163-7529414344d8?auto=format&fit=crop&w=900&q=80'
+  },
+  {
+    name:'Salad bar plate with grilled chicken & beans',
+    kcal:550, carb:50, fat:16, protein:35,
+    meta:{veg:true, whole:false, lean:true, fried:false, lowSugar:true},
+    desc:'Build a salad with greens, beans, and grilled chicken.',
+    img:'https://images.unsplash.com/photo-1550304943-4f24f54ddde9?auto=format&fit=crop&w=900&q=80'
+  }
+];
+
+function scoreMeal(m, stats){
+  let s=0;
+  if(m.kcal<=650) s++;
+  if(m.kcal<=600) s++;
+
+  if(stats.veg<2 && m.meta.veg) s+=2;
+  if(stats.whole<2 && m.meta.whole) s++;
+  if(stats.fried>0 && !m.meta.fried) s++;
+  if(stats.red>1 && m.meta.lean) s++;
+
+  return s;
+}
+
+function renderSummary(entries, stats){
+  const t=document.getElementById('summaryText');
+  const pills=document.getElementById('statPills');
+  const list=document.getElementById('dietHistory');
+
+  pills.innerHTML='';
+  list.innerHTML='';
+
+  if(entries.length===0){
+    t.textContent='No diet records found.';
+    return;
+  }
+
+  t.textContent = entries.length < 6
+    ? `We found ${entries.length} day(s) of diet records.`
+    : 'Using last 6 days of diet.';
+
+  const add=(text,type)=>{
+    const span=document.createElement('span');
+    span.className='pill'+(type?' '+type:'');
+    span.textContent=text;
+    pills.appendChild(span);
+  };
+
+  if(stats.veg===0) add('Very low vegetables','bad');
+  else if(stats.veg<2) add('Low vegetables','bad');
+  else add('Vegetables OK','good');
+
+  if(stats.whole===0) add('No whole grains','bad');
+  else add('Some whole grains','good');
+
+  entries.forEach(e=>{
+    const div=document.createElement('div');
+    div.className='diet-item';
+    div.textContent=`${e.date}: ${e.text}`;
+    list.appendChild(div);
+  });
+}
+
+function renderSuggestions(entries, stats){
+  const list=document.getElementById('recipeList');
+  const intro=document.getElementById('suggestionIntro');
+
+  list.innerHTML='';
+
+  intro.textContent =
+    entries.length < 6
+    ? 'General healthy cafeteria choices:'
+    : 'Based on your last 6 days, here are today’s suggestions:';
+
+  const scored=cafeteriaMeals.map(m=>({m,score:scoreMeal(m,stats)}));
+  scored.sort((a,b)=>b.score-a.score);
+
+  const picks=scored.slice(0,3);
+
+  picks.forEach(({m})=>{
+    const card=document.createElement('div');
+    card.className='recipe-card';
+
+    card.innerHTML=`
+      <div class="recipe-img-wrap">
+        <img src="${m.img}" alt="${m.name}">
+      </div>
+      <div class="recipe-body">
+        <div class="recipe-title">${m.name}</div>
+        <div class="reason">${m.desc}</div>
+        <div class="macros">
+          <span class="pill">${m.kcal} kcal</span>
+          <span class="pill">Carbs ${m.carb} g</span>
+          <span class="pill">Fat ${m.fat} g</span>
+          <span class="pill">Protein ${m.protein} g</span>
+        </div>
+      </div>
+    `;
+    list.appendChild(card);
+  });
+}
+
+(function init(){
+  const data = loadCalendarData();
+  const entries = getRecentDietEntries(data, 6);
+  const stats = analyzeDiet(entries);
+
+  renderSummary(entries, stats);
+  renderSuggestions(entries, stats);
+})();
+</script>
+
+</body>
+</html>
